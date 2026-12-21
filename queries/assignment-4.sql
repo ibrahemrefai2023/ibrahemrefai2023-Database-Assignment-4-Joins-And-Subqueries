@@ -283,3 +283,55 @@ INNER JOIN academic.Departments AS d ON d.Id = ca.DepartmentId
 GROUP BY d.Id, d.Name
 ORDER BY DepartmentAverage DESC, d.Name ASC;
 GO
+
+-- Task 20
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+GO
+
+-- Developer A
+SELECT DISTINCT
+    s.Id,
+    s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+    ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+GO
+
+-- Developer B
+SELECT
+    s.Id,
+    s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS
+(
+    SELECT 1
+    FROM delivery.Enrollments AS e
+    WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+GO
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+GO
+
+-- 20.1 Same rows? Both differences must be 0.
+WITH A AS
+(
+    SELECT DISTINCT s.Id, s.StudentNumber
+    FROM [identity].StudentProfiles AS s
+    INNER JOIN delivery.Enrollments AS e ON e.StudentId = s.Id
+),
+B AS
+(
+    SELECT s.Id, s.StudentNumber
+    FROM [identity].StudentProfiles AS s
+    WHERE EXISTS (SELECT 1 FROM delivery.Enrollments AS e WHERE e.StudentId = s.Id)
+)
+SELECT  (SELECT COUNT(*) FROM A) AS RowsA,
+        (SELECT COUNT(*) FROM B) AS RowsB,
+        (SELECT COUNT(*) FROM (SELECT * FROM A EXCEPT SELECT * FROM B) AS x) AS InANotInB,
+        (SELECT COUNT(*) FROM (SELECT * FROM B EXCEPT SELECT * FROM A) AS y) AS InBNotInA;
+GO
