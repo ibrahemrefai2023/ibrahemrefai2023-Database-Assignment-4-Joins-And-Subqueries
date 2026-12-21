@@ -222,3 +222,18 @@ WHERE   c.IsActive = 1
   AND   c.Price > (SELECT AVG(o.Price) FROM academic.Courses AS o WHERE o.IsActive = 1)
 ORDER BY c.Price DESC, c.Code ASC;
 GO
+
+-- Task 16
+-- TOP (2) is taken from the distinct credit levels, not from the courses.
+SELECT  c.Code                     AS Code,
+        c.Title                    AS Course,
+        CAST(c.CreditHours AS INT) AS CreditHours,
+        c.Price                    AS Price
+FROM    academic.Courses AS c
+WHERE   c.IsActive = 1
+  AND   c.CreditHours IN (SELECT DISTINCT TOP (2) o.CreditHours
+                          FROM   academic.Courses AS o
+                          WHERE  o.IsActive = 1
+                          ORDER BY o.CreditHours DESC)
+ORDER BY c.CreditHours DESC, c.Price DESC, c.Code ASC;
+GO
