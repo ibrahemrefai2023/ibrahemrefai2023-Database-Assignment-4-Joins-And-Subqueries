@@ -22,3 +22,16 @@ FROM    academic.Departments AS d
 LEFT JOIN academic.Courses AS c ON c.DepartmentId = d.Id
 ORDER BY d.Name ASC, c.Title ASC, d.Code ASC;
 GO
+
+-- Task 03
+SELECT  s.StudentNumber                                     AS StudentNo,
+        CONCAT(u.FirstName, N' ', u.LastName)               AS FullName,
+        u.Email                                             AS Email,
+        ISNULL(u.PhoneNumber, N'Not Provided')              AS Phone,
+        s.AdmissionDate                                     AS Admitted,
+        DATEDIFF(DAY, s.AdmissionDate, SYSUTCDATETIME())    AS DaysSinceAdmission,
+        s.CurrentGpa                                        AS Gpa
+FROM    [identity].StudentProfiles AS s
+INNER JOIN [identity].Users AS u ON u.Id = s.UserId
+ORDER BY s.AdmissionDate DESC, s.StudentNumber ASC;
+GO
