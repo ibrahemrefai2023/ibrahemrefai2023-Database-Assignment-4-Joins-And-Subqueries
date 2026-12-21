@@ -176,3 +176,23 @@ GROUP BY sec.Id, c.Title, sec.SectionCode, sec.Capacity
 HAVING  COUNT(*) >= 20
 ORDER BY OccupancyPercent DESC, sec.SectionCode ASC;
 GO
+
+-- Task 13
+SELECT  c.Code                                       AS Code,
+        c.Title                                      AS Course,
+        COUNT(*)                                     AS Graded,
+        MAX(e.FinalScore)                            AS Highest,
+        MIN(e.FinalScore)                            AS Lowest,
+        CAST(AVG(e.FinalScore) AS DECIMAL(5, 2))     AS Average,
+        SUM(CASE WHEN e.FinalScore >= c.PassingScore THEN 1 ELSE 0 END) AS Passed,
+        SUM(CASE WHEN e.FinalScore <  c.PassingScore THEN 1 ELSE 0 END) AS Failed
+FROM    academic.Courses AS c
+INNER JOIN delivery.Sections AS sec    ON sec.CourseId = c.Id
+INNER JOIN delivery.Enrollments AS e   ON e.SectionId = sec.Id
+WHERE   c.IsActive = 1
+  AND   e.FinalScore IS NOT NULL
+GROUP BY c.Id, c.Code, c.Title
+HAVING  COUNT(*) >= 10
+   AND  AVG(e.FinalScore) >= 85
+ORDER BY Average DESC, c.Code ASC;
+GO
