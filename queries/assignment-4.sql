@@ -35,3 +35,14 @@ FROM    [identity].StudentProfiles AS s
 INNER JOIN [identity].Users AS u ON u.Id = s.UserId
 ORDER BY s.AdmissionDate DESC, s.StudentNumber ASC;
 GO
+
+-- Task 04
+SELECT  c.Code                     AS Code,
+        c.Title                    AS Course,
+        CAST(c.CreditHours AS INT) AS CreditHours,
+        c.Price                    AS Price
+FROM    academic.Courses AS c
+WHERE   c.IsActive = 1
+  AND   NOT EXISTS (SELECT 1 FROM content.CourseModules AS m WHERE m.CourseId = c.Id)
+ORDER BY c.CreditHours DESC, c.Title ASC;
+GO
