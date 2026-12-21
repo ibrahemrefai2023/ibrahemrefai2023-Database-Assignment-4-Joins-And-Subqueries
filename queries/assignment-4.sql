@@ -119,3 +119,20 @@ LEFT JOIN content.CourseModules AS m ON m.CourseId = c.Id
 LEFT JOIN content.Lessons AS l       ON l.ModuleId = m.Id
 ORDER BY c.Title ASC, m.SortOrder ASC, l.SortOrder ASC;
 GO
+
+-- Task 10
+SELECT  ip.EmployeeNumber                                   AS EmployeeNo,
+        CONCAT(u.FirstName, N' ', u.LastName)               AS Instructor,
+        ip.AcademicTitle                                    AS Title,
+        c.Title                                             AS Course,
+        sec.SectionCode                                     AS Section,
+        DATEDIFF(MONTH, ip.HireDate, SYSUTCDATETIME())      AS MonthsOfService,
+        CASE si.IsPrimary WHEN 1 THEN 'Lead Instructor'
+                          WHEN 0 THEN 'Supporting Instructor' END AS Responsibility
+FROM    [identity].InstructorProfiles AS ip
+INNER JOIN [identity].Users AS u              ON u.Id = ip.UserId
+LEFT JOIN delivery.SectionInstructors AS si   ON si.InstructorId = ip.Id
+LEFT JOIN delivery.Sections AS sec            ON sec.Id = si.SectionId
+LEFT JOIN academic.Courses AS c               ON c.Id = sec.CourseId
+ORDER BY ip.HireDate ASC, Instructor ASC, ip.EmployeeNumber, c.Title, sec.SectionCode;
+GO
