@@ -253,3 +253,18 @@ WHERE   c.IsActive = 1
                                      WHERE  x.IsActive = 1))
 ORDER BY c.CreditHours DESC, c.Title ASC, c.Code ASC;
 GO
+
+-- Task 18
+SELECT  UPPER(d.Name)  AS Department,
+        c.Code         AS Code,
+        c.Title        AS Course,
+        c.Price        AS Price
+FROM    academic.Courses AS c
+INNER JOIN academic.Departments AS d ON d.Id = c.DepartmentId
+WHERE   c.IsActive = 1
+  AND   c.Price = (SELECT MAX(o.Price)
+                   FROM   academic.Courses AS o
+                   WHERE  o.DepartmentId = c.DepartmentId
+                     AND  o.IsActive = 1)
+ORDER BY d.Name ASC, c.Title ASC, c.Code ASC;
+GO
