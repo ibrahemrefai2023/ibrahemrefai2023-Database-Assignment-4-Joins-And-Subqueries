@@ -156,3 +156,23 @@ INNER JOIN [identity].StudentProfiles AS s    ON s.Id = e.StudentId
 INNER JOIN [identity].Users AS u              ON u.Id = s.UserId
 ORDER BY c.Title ASC, e.FinalScore DESC;
 GO
+
+-- Task 12
+-- ref.EnrollmentStatuses says which statuses hold a seat (CountsTowardCapacity).
+-- NULLIF turns a capacity of 0 into NULL, so there is no divide by zero.
+SELECT  c.Title                          AS Course,
+        sec.SectionCode                  AS Section,
+        sec.Capacity                     AS Capacity,
+        COUNT(*)                         AS SeatsTaken,
+        sec.Capacity - COUNT(*)          AS SeatsLeft,
+        CAST(COUNT(*) * 100.0 / NULLIF(sec.Capacity, 0) AS DECIMAL(9, 2)) AS OccupancyPercent
+FROM    delivery.Sections AS sec
+INNER JOIN academic.Courses AS c          ON c.Id = sec.CourseId
+INNER JOIN delivery.Enrollments AS e      ON e.SectionId = sec.Id
+INNER JOIN ref.EnrollmentStatuses AS es   ON es.Id = e.EnrollmentStatusId
+WHERE   c.IsActive = 1
+  AND   es.CountsTowardCapacity = 1
+GROUP BY sec.Id, c.Title, sec.SectionCode, sec.Capacity
+HAVING  COUNT(*) >= 20
+ORDER BY OccupancyPercent DESC, sec.SectionCode ASC;
+GO
