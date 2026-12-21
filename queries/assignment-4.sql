@@ -77,3 +77,16 @@ LEFT JOIN finance.Payments AS p
        AND p.PaidAtUtc IS NOT NULL
 ORDER BY i.InvoiceNumber ASC, p.PaidAtUtc DESC;
 GO
+
+-- Task 07
+SELECT  c.Title                                     AS Course,
+        CONCAT(c.Code, '-', sec.SectionCode)        AS Section,
+        t.Name                                      AS Term,
+        sec.Capacity                                AS Seats,
+        DATEDIFF(DAY, t.StartDate, t.EndDate)       AS TermLengthDays
+FROM    delivery.Sections AS sec
+INNER JOIN academic.Courses AS c        ON c.Id = sec.CourseId
+INNER JOIN delivery.AcademicTerms AS t  ON t.Id = sec.TermId
+WHERE   c.IsActive = 1
+ORDER BY t.StartDate DESC, Section ASC;
+GO
