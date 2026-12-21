@@ -212,3 +212,13 @@ GROUP BY YEAR(e.EnrolledAtUtc), MONTH(e.EnrolledAtUtc)
 HAVING  COUNT(*) >= 20
 ORDER BY [Year] ASC, MonthNumber ASC;
 GO
+
+-- Task 15
+SELECT  c.Code   AS Code,
+        c.Title  AS Course,
+        c.Price  AS Price
+FROM    academic.Courses AS c
+WHERE   c.IsActive = 1
+  AND   c.Price > (SELECT AVG(o.Price) FROM academic.Courses AS o WHERE o.IsActive = 1)
+ORDER BY c.Price DESC, c.Code ASC;
+GO
