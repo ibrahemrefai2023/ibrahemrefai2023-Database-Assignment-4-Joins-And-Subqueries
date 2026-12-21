@@ -46,3 +46,17 @@ WHERE   c.IsActive = 1
   AND   NOT EXISTS (SELECT 1 FROM content.CourseModules AS m WHERE m.CourseId = c.Id)
 ORDER BY c.CreditHours DESC, c.Title ASC;
 GO
+
+-- Task 05
+SELECT  s.StudentNumber                                  AS StudentNo,
+        i.InvoiceNumber                                  AS Invoice,
+        i.TotalAmount                                    AS Total,
+        i.PaidAmount                                     AS Paid,
+        i.TotalAmount - i.PaidAmount                     AS Remaining,
+        CONVERT(CHAR(16), i.DueAtUtc, 120)               AS DueUtc,
+        DATEDIFF(DAY, SYSUTCDATETIME(), i.DueAtUtc)      AS DaysUntilDue
+FROM    finance.Invoices AS i
+INNER JOIN [identity].StudentProfiles AS s ON s.Id = i.StudentId
+WHERE   i.PaidAmount < i.TotalAmount
+ORDER BY Remaining DESC, i.InvoiceNumber ASC;
+GO
