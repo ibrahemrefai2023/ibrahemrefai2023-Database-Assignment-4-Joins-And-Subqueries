@@ -237,3 +237,19 @@ WHERE   c.IsActive = 1
                           ORDER BY o.CreditHours DESC)
 ORDER BY c.CreditHours DESC, c.Price DESC, c.Code ASC;
 GO
+
+-- Task 17
+SELECT  c.Code                     AS Code,
+        c.Title                    AS Course,
+        CAST(c.CreditHours AS INT) AS CreditHours,
+        c.Price                    AS Price
+FROM    academic.Courses AS c
+WHERE   c.IsActive = 1
+  AND   c.Price = (SELECT MAX(o.Price)
+                   FROM   academic.Courses AS o
+                   WHERE  o.IsActive = 1
+                     AND  o.Price < (SELECT MAX(x.Price)
+                                     FROM   academic.Courses AS x
+                                     WHERE  x.IsActive = 1))
+ORDER BY c.CreditHours DESC, c.Title ASC, c.Code ASC;
+GO
