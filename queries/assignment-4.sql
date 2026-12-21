@@ -60,3 +60,20 @@ INNER JOIN [identity].StudentProfiles AS s ON s.Id = i.StudentId
 WHERE   i.PaidAmount < i.TotalAmount
 ORDER BY Remaining DESC, i.InvoiceNumber ASC;
 GO
+
+-- Task 06
+-- The payment conditions are in ON, not WHERE, so invoices without a large payment stay.
+-- PaidAtUtc IS NOT NULL skips pending and failed payments: that money never arrived.
+SELECT  i.InvoiceNumber                        AS Invoice,
+        i.TotalAmount                          AS InvoiceTotal,
+        ISNULL(p.Amount, 0)                    AS Payment,
+        CONVERT(CHAR(16), p.PaidAtUtc, 120)    AS PaidAtUtc,
+        CASE WHEN p.Id IS NULL THEN 'No Qualifying Payment'
+             ELSE 'Payment Recorded' END       AS Status
+FROM    finance.Invoices AS i
+LEFT JOIN finance.Payments AS p
+       ON  p.InvoiceId = i.Id
+       AND p.Amount >= 500
+       AND p.PaidAtUtc IS NOT NULL
+ORDER BY i.InvoiceNumber ASC, p.PaidAtUtc DESC;
+GO
